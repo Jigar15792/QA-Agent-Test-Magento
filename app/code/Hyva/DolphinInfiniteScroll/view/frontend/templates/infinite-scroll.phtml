@@ -1,0 +1,330 @@
+<script>
+    function inifiniteScroll() {
+        return {
+            totalPages: null,
+            viewMode: null,
+            loadingType: null,
+            autoLoadedPage: null,
+            beforeAutoLoadedPage: null,
+            isDisplayPageNumber: null,
+            pageNumberStyle: null,
+            totalItems: null,
+            showCounter: null,
+            isShowCounterBtn: false,
+            loadedProduct: null,
+            showBackToTop: null,
+            deskBackToTop: false,
+            mobileBackToTop: false,
+            isLoader: null,
+            currentPage: null,
+            productsGroup: null,
+            productLink: null,
+            nextPage: null,
+            previousPage: null,
+            isLoading: false,
+            showLoader: false,
+            isShowNextBtn: true,
+            isShowPrevBtn: true,
+            autoLoadedNextPage: null,
+            autoLoadedPrevPage: null,
+            beforeAutoLoadedNextPage: null,
+            beforeAutoLoadedPrevPage: null,
+            isScrollNext: true,
+            isScrollPrev: true,
+            totalProducts: '',
+            init(config) {
+                if (config) {
+                    this.totalPages = config.totalPages
+                    this.viewMode = config.viewMode
+                    this.loadingType = config.loadingType
+                    this.autoLoadedPage = config.autoLoadedPage
+                    this.beforeAutoLoadedPage = config.beforeAutoLoadedPage
+                    this.isDisplayPageNumber = config.isDisplayPageNumber
+                    this.pageNumberStyle = config.pageNumberStyle
+                    this.totalItems = config.totalItems
+                    this.showCounter = config.showCounter
+                    this.loadedProduct = config.loadedProduct
+                    this.showBackToTop = config.showBackToTop
+                    this.isLoader = config.isLoader
+                    this.currentPage = config.currentPage
+                    this.productsGroup = config.productsGroup
+                    this.productLink = config.productLink
+                    this.nextPage = config.currentPage + 1;
+                    this.previousPage = config.currentPage - 1;
+                    this.autoLoadedNextPage = config.autoLoadedPage;
+                    this.autoLoadedPrevPage = config.autoLoadedPage;
+                    this.beforeAutoLoadedNextPage = config.beforeAutoLoadedPage;
+                    this.beforeAutoLoadedPrevPage = config.beforeAutoLoadedPage;
+
+                    if ((this.loadingType === 'auto' || this.loadingType === 'combined') && this.totalPages > 1) {
+                        this.isShowNextBtn = false;
+                        window.addEventListener('scroll', this.handleScroll.bind(this));
+
+                        if (this.previousPage > 0) {
+                            this.isShowPrevBtn = false;
+                            window.addEventListener('scroll', this.handlePrevScroll.bind(this));
+                        }
+                    }
+                    if (this.showBackToTop || this.showCounter) {
+                        window.addEventListener('scroll', this.handlePageInURL.bind(this));
+                    }
+                    window.addEventListener('scroll', this.handleCounter.bind(this));
+
+                }
+
+            },
+            updatePageInURL(page) {
+                const urlObj = new URL(window.location.href);
+                urlObj.searchParams.set("p", page);
+                history.replaceState(null, "", urlObj.toString());
+            },
+            backtoTop() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth',
+                });
+            },
+            async handlePageInURL() {
+                const windowHeight = window.innerHeight;
+                const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+
+                document.querySelectorAll('ul').forEach((element) => {
+                    const offsetTop = element.offsetTop;
+                    const scrollThreshold = 100;
+                    const pageNum = parseInt(element.getAttribute('page'));
+
+                    if (
+                        scrollTop + windowHeight >= offsetTop - scrollThreshold &&
+                        scrollTop <= offsetTop + scrollThreshold
+                    ) {
+                        if (pageNum && this.currentPage !== pageNum) {
+                            this.currentPage = pageNum;
+                            this.updatePageInURL(this.currentPage);
+                        }
+                    }
+                });
+            },
+            async handleCounter() {
+                const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+                if (scrollTop >= window.innerHeight * 0.2) {
+                    if (this.showCounter) {
+                        this.isShowCounterBtn = true;
+                        this.totalProducts = `/${this.totalItems}`;
+                    }
+                    if (this.showBackToTop) {
+                        if (window.innerWidth > 768) {
+                            this.deskBackToTop = true;
+                            this.mobileBackToTop = false;
+                        } else {
+                            this.deskBackToTop = false;
+                            this.mobileBackToTop = true;
+                        }
+                    }
+                } else {
+                    this.isShowCounterBtn = false;
+                    if (this.showBackToTop) {
+                        this.deskBackToTop = false;
+                        this.mobileBackToTop = false;
+                    }
+                }
+            },
+            async handleScroll() {
+                if (!this.isScrollNext) return;
+                const scrollTop = window.scrollY;
+                const windowHeight = window.innerHeight;
+                const documentHeight = document.body.offsetHeight;
+
+                if (scrollTop + windowHeight >= documentHeight) {
+                    if (this.nextPage <= this.totalPages) {
+                        if (this.loadPage === this.nextPage) return; // Prevent duplicate load
+                        this.loadPage = this.nextPage;
+                        await this.loadData(this.nextPage, "next");
+                        if (this.loadingType === "combined") {
+                            if (this.autoLoadedNextPage <= 1) {
+                                this.isShowNextBtn = true;
+                                this.isScrollNext = false;
+                            }
+                            this.autoLoadedNextPage--;
+                        }
+                    } else {
+                        this.isScrollNext = false;
+                    }
+                }
+            },
+            async handlePrevScroll() {
+                if (!this.isScrollPrev) return;
+                const scrollTop = window.scrollY;
+
+                if (scrollTop == 0) {
+                    if (this.previousPage > 0) {
+                        if (this.loadPage == this.previousPage) return; // prevent duplicate load
+                        this.loadPage = this.previousPage;
+                        await this.loadData(this.previousPage, "prev");
+                        if (this.loadingType == "combined") {
+                            if (this.autoLoadedPrevPage <= 1) {
+                                this.isScrollPrev = false;
+                                this.isShowPrevBtn = true;
+                            }
+                            this.autoLoadedPrevPage--;
+                        }
+                    } else {
+                        this.isScrollPrev = false;
+                    }
+
+                }
+            },
+            async loadNext() {
+                await this.loadData(this.nextPage, "next");
+
+                if (this.loadingType == "combined_button_auto") {
+                    if (this.beforeAutoLoadedNextPage <= 1) {
+                        this.isShowNextBtn = false;
+                        window.addEventListener('scroll', this.handleScroll.bind(this));
+                    }
+                    this.beforeAutoLoadedNextPage--;
+                }
+
+                if (this.totalPages < this.nextPage) {
+                    this.isShowNextBtn = false;
+                }
+            },
+            async loadPrev() {
+                await this.loadData(this.previousPage, "prev");
+
+                if (this.loadingType == "combined_button_auto") {
+                    if (this.beforeAutoLoadedPrevPage <= 1) {
+                        this.isShowPrevBtn = false;
+                        window.addEventListener('scroll', this.handlePrevScroll.bind(this));
+                    }
+                    this.beforeAutoLoadedPrevPage--;
+                }
+                if (this.previousPage < 1) {
+                    this.isShowPrevBtn = false;
+                }
+            },
+            async loadData(page, action) {
+                if (this.isLoader) {
+                    this.showLoader = true;
+                } else {
+                    this.isLoading = true;
+                }
+                try {
+                    let currentUrl = window.location.href;
+                    const urlObj = new URL(currentUrl);
+                    urlObj.searchParams.delete("p");
+                    currentUrl = urlObj.href;
+
+                    const response = await fetch(currentUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: new URLSearchParams({
+                            p: page
+                        }),
+                    });
+                    if (!response.ok) {
+                        throw new Error('Failed to load data');
+                    }
+
+                    const res = await response.text();
+                    let parser = new DOMParser();
+                    let doc = parser.parseFromString(res, 'text/html');
+                    let productSelector = `div.products-${this.viewMode}.wrapper ul li`;
+                    if (this.productsGroup && this.productLink) {
+                        productSelector =
+                            "div" + this.productsGroup + " " + this.productLink;
+                    }
+                    const itemsGrid = doc.querySelectorAll(productSelector);
+                    if (!itemsGrid.length) {
+                        console.error('Matching class not found');
+                        throw new Error('No matching products found');
+                    } else {
+                        this.loadedProduct += itemsGrid.length;
+                        let html = "";
+                        let productList = document.getElementById("product-list");
+                        if (this.isDisplayPageNumber) {
+                            html +=
+                                `<div class="my-4 dolphin-pagenumber dolphin-scroll-pagenumberstyle-` +
+                                this.pageNumberStyle +
+                                `" 
+                                :class="{
+                                    'btn inline-block':'`+this.pageNumberStyle+`'=='button',
+                                    'border-b pb-2 border-black':'`+this.pageNumberStyle+`'=='divider',
+                                    'btn justify-center':'`+this.pageNumberStyle+`'=='background'
+                                }">Page #${page}</div>`;
+                                console.log(typeof(this.pageNumberStyle), this.pageNumberStyle);
+                        }
+                        let className = this.viewMode === 'grid' ? 'sm:grid-cols-2 xl:grid-cols-3' : '';
+                        html += `
+                            <div class="products wrapper mode-${this.viewMode} products-${this.viewMode}">
+                                <ul class="mx-auto pt-4 pb-12 grid gap-4 grid-cols-1 dws-scroll-page-` +
+                            page +
+                            ` ${className} " page="${page}" >
+                                </ul>
+                            </div>
+                                        `;
+
+                        if (action == "next") {
+                            await productList.insertAdjacentHTML('beforeend', html);
+
+                            itemsGrid.forEach((item) => {
+                                const scripts = item.querySelectorAll('script');
+
+                                scripts.forEach((script) => {
+                                    const newScript = document.createElement('script');
+                                    if (script.src) {
+                                        newScript.src = script.src;
+                                    } else {
+                                        newScript.textContent = script.textContent;
+                                    }
+                                    document.body.appendChild(newScript);
+                                    script.remove();
+                                });
+                                document.querySelector(
+                                    `.dws-scroll-page-${page}`
+                                ).appendChild(item);
+                            });
+                            this.nextPage++;
+                        } else {
+                            var productsWrapper = document.querySelector(".products.wrapper");
+                            if (productsWrapper) {
+                                await productsWrapper.insertAdjacentHTML("afterbegin", html);
+                                itemsGrid.forEach((item) => {
+                                    const scripts = item.querySelectorAll('script');
+
+                                    scripts.forEach((script) => {
+                                        const newScript = document.createElement('script');
+                                        if (script.src) {
+                                            newScript.src = script.src;
+                                        } else {
+                                            newScript.textContent = script.textContent;
+                                        }
+                                        document.body.appendChild(newScript);
+                                        script.remove();
+                                    });
+                                    document.querySelector(
+                                        `.dws-scroll-page-${page}`
+                                    ).appendChild(item);
+                                });
+                                this.previousPage--;
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error loading data:', error);
+                } finally {
+                    if (this.isLoader) {
+                        this.showLoader = false;
+                    } else {
+                        this.isLoading = false;
+                    }
+                    this.updatePageInURL(page);
+                }
+            }
+        }
+
+    }
+</script>

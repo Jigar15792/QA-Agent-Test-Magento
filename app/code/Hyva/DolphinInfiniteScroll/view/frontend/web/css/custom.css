@@ -1,0 +1,10 @@
+/* .textcenter {
+    text-align: center;
+} */
+
+.desk-backto-top-with-text {
+    transform: rotate(-90deg) translate(45px, 20px);
+}
+.desk-backto-top-with-edge {
+    transform: rotate(-90deg) translate(60px, 60px);
+}

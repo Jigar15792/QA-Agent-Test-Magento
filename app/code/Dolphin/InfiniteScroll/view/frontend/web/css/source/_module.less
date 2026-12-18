@@ -1,0 +1,209 @@
+@color-blue-danim: #1979c3;
+@color-white-snow: #fbfbfb;
+@color-white-smoke: #f0f0f0;
+@color-very-light-grey-shadow: rgba(204,204,204,0.3);
+@color-very-light-grey: #ccc;
+@color-night-rider: #333;
+@color-silver: #c2c2c2;
+@color-white: #fff;
+
+@-webkit-keyframes amScrollRotate {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+& when (@media-common = true) {
+    .textcenter {
+        text-align: center;
+    }
+    .dws-backto-top {
+        background-color: @color-blue-danim;
+        border-radius: 100px;
+        border-radius: 15px;
+        bottom: 30px;
+        color: @color-white-snow;
+        cursor: pointer;
+        font-weight: bold;
+        justify-content: end;
+        margin-right: 10px;
+        padding: 10px;
+        position: fixed;
+        right: 40px;
+        transform: rotate(-90deg) translate(60px, 60px);
+        z-index: 15;
+        span {
+            font-size: 1.8rem;
+            font-weight: 600;
+            line-height: 2.5rem;
+            position: relative;
+        }
+    }
+    .dws-backto-top:has( span.active-arrow) {
+        box-sizing: border-box;
+        display: flex;
+        height: 35px;
+        right: 80px;
+        width: 35px;
+        span.active-arrow {
+            display: inline-block;
+            margin-right: 6px;
+            margin-top: -2px;
+            width: 14px;
+        }
+    }
+    .dws-backto-top:has( .button-page-edge span.active-arrow) {
+        border-radius: 20px 20px 0 0;
+        padding-bottom: 40px;
+        right: -7px;
+        width: auto;
+        span.active-arrow {
+            height: 19px;
+            width: 16px;
+        }
+        span.active-arrow span.active-arrow:before {
+            left: 0;
+            right: 0;
+            top: 0;
+        }
+    }
+    .dolphin-pagenumber {
+        clear: both;
+        color: @color-night-rider;
+        font-size: 1.4rem;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 2rem;
+        margin-bottom: 15px;
+        margin-top: 15px;
+        padding: 6px 10px;
+    }
+    .dolphin-scroll-pagenumberstyle-button {
+        background-color: @color-white-smoke;
+        border-radius: 3px;
+        border: 1px solid @color-very-light-grey;
+        box-shadow: inset 0 1px 0 0 @color-white, inset 0 -1px 0 0 @color-very-light-grey-shadow;
+        display: inline-block;
+        font-weight: 400;
+        left: 0;
+        line-height: 16px;
+        padding-bottom: 7px;
+        padding-left: 10px;
+        padding-right: 10px;
+        padding-top: 7px;
+    }
+    .dolphin-scroll-pagenumberstyle-divider {
+        border-bottom: 1px solid @color-silver;
+    }
+    .dolphin-scroll-pagenumberstyle-background {
+        background-color: @color-white-smoke;
+        border-radius: 3px;
+        box-shadow: inset 0 1px 0 0 @color-white, inset 0 -1px 0 0 @color-very-light-grey-shadow;
+        padding: .5rem .75rem;
+        text-align: center;
+        width: auto;
+    }
+    .dws-scroll-counter-container {
+        bottom: 160px;
+        display: flex;
+        justify-content: end;
+        left: 33px;
+        position: relative;
+    }
+    .dws-scroll-counter {
+        border-radius: 20px;
+        color: @color-white-snow;
+        font-size: 1.4rem;
+        font-weight: 600;
+        opacity: 1;
+        padding: 10px;
+        position: fixed;
+        right: 10%;
+        top: 15%;
+        transition: visibility .2s, opacity .2s linear;
+        visibility: visible;
+        z-index: 15;
+    }
+    span.active-arrow-text {
+        display: inline-block;
+        height: 16px;
+        padding-left: 5px;
+        width: 25px;
+    }
+    span.active-arrow-text {
+        &:before {
+            background-repeat: no-repeat;
+            background: url("Dolphin_InfiniteScroll::images/small-chevron.svg");
+            content: '';
+            display: inline-block;
+            height: 28px;
+            position: relative;
+            text-align: center;
+            width: 22px;
+            z-index: 1;
+        }
+    }
+    span.active-arrow-text {
+        &::before {
+            position: absolute;
+            top: 0;
+            background-repeat: no-repeat;
+        }
+    }
+    span.active-arrow {
+        &:before {
+            align-items: center;
+            background: url("Dolphin_InfiniteScroll::images/big-arrow.svg");
+            background-repeat: no-repeat;
+            content: '';
+            display: flex;
+            height: 28px;
+            justify-content: center;
+            position: absolute;
+            text-align: center;
+            transform: rotate(90deg);
+            width: 14px;
+            z-index: 1;
+        }
+    }
+    .button-page-edge {
+        >span {
+            .active-arrow {
+                padding-left: 10px;
+            }
+        }
+    }
+    span.loader {
+        img {
+            animation: amScrollRotate 1.5s linear infinite;
+            display: block;
+            margin: 0 auto;
+            width: 40px;
+        }
+    }
+    .page-wrapper {
+        .dws-backto-top {
+            height: 20px;
+            padding-bottom: 8px;
+            padding-top: 6px;
+            span {
+                font-size: 1.4rem;
+                line-height: 2rem;
+            }
+        }
+        span.active-arrow-text {
+            margin-bottom: -1px;
+            margin-left: -2px;
+            margin-top: -24px;
+        }
+    }
+}
+@media (max-width:768px) {
+    .dws-scroll-counter-container {
+        .dws-scroll-counter {
+            right: 20px;
+        }
+    }
+}

@@ -1,0 +1,285 @@
+<?php
+
+/**
+ * Copyright © Magento, Inc. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+
+use Magento\Framework\App\Action\Action;
+
+?>
+<?php
+/**
+ * Product list template
+ *
+ * @var $block \Magento\Catalog\Block\Product\ListProduct
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer
+ */
+?>
+<?php
+$_productCollection = $block->getLoadedProductCollection();
+/** @var \Magento\Catalog\Helper\Output $_helper */
+$_helper = $block->getData('outputHelper');
+$viewModel = $block->getData('view_model');
+$loadingType = $viewModel->getLoadingType();
+?>
+<?php if (!$_productCollection->count()): ?>
+    <div class="message info empty">
+        <div><?= $escaper->escapeHtml(__('We can\'t find products matching the selection.')) ?></div>
+    </div>
+<?php else: ?>
+    <?= $block->getToolbarHtml() ?>
+    <?= $block->getAdditionalHtml() ?>
+    <?php
+    if ($block->getMode() === 'grid') {
+        $viewMode = 'grid';
+        $imageDisplayArea = 'category_page_grid';
+        $showDescription = false;
+        $templateType = \Magento\Catalog\Block\Product\ReviewRendererInterface::SHORT_VIEW;
+    } else {
+        $viewMode = 'list';
+        $imageDisplayArea = 'category_page_list';
+        $showDescription = true;
+        $templateType = \Magento\Catalog\Block\Product\ReviewRendererInterface::FULL_VIEW;
+    }
+    /**
+     * Position for actions regarding image size changing in vde if needed
+     */
+    $pos = $block->getPositioned();
+    ?>
+    <?php if ($loadingType) {
+        $loaderImg =  $viewModel->loaderImg();
+        $currentPage = (int)$block->getRequest()->getParam('p') ?: 1;
+        $autoLoadedPage = (int)$viewModel->getAutoLoadedPage();
+        $beforeAutoLoadedPage = (int)$viewModel->getBeforeAutoLoadedPage();
+        $isDisplayPageNumber = (bool)$viewModel->isDisplayPageNumber();
+        $pageNumberStyle = $viewModel->pageNumberStyle();
+        $showCounter = (bool)$viewModel->showCounter();
+        $showBackToTop = (bool)$viewModel->showBackToTop();
+        $deskBackToTop = $viewModel->deskBackToTop();
+        $mobileBackToTop = $viewModel->mobileBackToTop();
+        $buttonColorBackToTop = $viewModel->buttonColorBackToTop();
+        $productsGroup = $viewModel->productsGroup();
+        $productLink = $viewModel->productLink();
+        $loadedProduct = $_productCollection->count();
+        ?>
+
+        <div class="dws-scroll-counter-container" style="display: none;">
+            <div class="dws-scroll-counter action primary"
+             style="background: <?= /* @noEscape */ $viewModel->counterColor() ?>">
+                <span class="dws-counter-text">Display&nbsp;</span>
+                <span class="dws-loaded-products"></span>
+                <span class="dws-total-products"></span>
+            </div>
+        </div>
+        <?php if ($currentPage > 1): ?>
+            <div class="textcenter">
+                <button class="action primary" id="load-pre-btn" style="color:
+                <?= /* @noEscape */ $viewModel->buttonColor() ?> ;"><?= /* @noEscape */
+                                                                    $viewModel->prevButtonLable() ?></button>
+            </div>
+            <?php if ($loaderImg['status']): ?>
+                <span class="loader" style="display: none;">
+                    <img src="<?= /* @noEscape */ $loaderImg['img'] ?>" alt="">
+                </span>
+            <?php endif; ?>
+        <?php endif; ?>
+    <?php }  ?>
+    <div class="products wrapper <?= /* @noEscape */ $viewMode ?> products-<?= /* @noEscape */ $viewMode ?>">
+        <?php if ($loadingType && $viewModel->isDisplayPageNumber()): ?>
+            <div class=" dolphin-pagenumber dolphin-scroll-pagenumberstyle-<?= /* @noEscape */
+                                                                            $viewModel->pageNumberStyle() ?>"
+                id="dolphinscroll-page-num-<?= /* @noEscape */ $currentPage ?>">
+                Page #<?= /* @noEscape */ $currentPage ?></div>
+        <?php endif; ?>
+        <ol class="products list items product-items" page="<?= /* @noEscape */ $currentPage ?>">
+            <?php /** @var $_product \Magento\Catalog\Model\Product */ ?>
+            <?php foreach ($_productCollection as $_product): ?>
+                <li class="item product product-item">
+                    <div class="product-item-info"
+                        id="product-item-info_<?= /* @noEscape */ $_product->getId() ?>"
+                        data-container="product-<?= /* @noEscape */ $viewMode ?>">
+                        <?php
+                        $productImage = $block->getImage($_product, $imageDisplayArea);
+                        if ($pos != null) {
+                            $position = 'left:' . $productImage->getWidth() . 'px;'
+                                . 'top:' . $productImage->getHeight() . 'px;';
+                        }
+                        ?>
+                        <a href="<?= $escaper->escapeUrl($_product->getProductUrl()) ?>"
+                            class="product photo product-item-photo"
+                            tabindex="-1">
+                            <?= $productImage->toHtml() ?>
+                        </a>
+                        <div class="product details product-item-details">
+                            <?php $_productNameStripped = $block->stripTags($_product->getName(), null, true); ?>
+                            <strong class="product name product-item-name">
+                                <a class="product-item-link"
+                                    href="<?= $escaper->escapeUrl($_product->getProductUrl()) ?>">
+                                    <?=/* @noEscape */ $_helper
+                                        ->productAttribute($_product, $_product->getName(), 'name') ?>
+                                </a>
+                            </strong>
+                            <?= $block->getReviewsSummaryHtml($_product, $templateType) ?>
+                            <?= /* @noEscape */ $block->getProductPrice($_product) ?>
+
+                            <?= $block->getProductDetailsHtml($_product) ?>
+
+                            <div class="product-item-inner">
+                                <div class="product actions product-item-actions">
+                                    <div class="actions-primary">
+                                        <?php if ($_product->isSaleable()): ?>
+                                            <?php $postParams = $block->getAddToCartPostParams($_product); ?>
+                                            <form data-role="tocart-form"
+                                                data-product-sku="<?= $escaper->escapeHtml($_product->getSku()) ?>"
+                                                action="<?= $escaper->escapeUrl($postParams['action']) ?>"
+                                                data-mage-init='{"catalogAddToCart": {}}'
+                                                method="post">
+                                                <?php $options = $block->getData('viewModel')
+                                                    ->getOptionsData($_product); ?>
+                                                <?php foreach ($options as $optionItem): ?>
+                                                    <input type="hidden"
+                                                        name="<?= $escaper->escapeHtml($optionItem['name']) ?>"
+                                                        value="<?= $escaper->escapeHtml($optionItem['value']) ?>">
+                                                <?php endforeach; ?>
+                                                <input type="hidden"
+                                                    name="product"
+                                                    value="<?= /* @noEscape */ $postParams['data']['product'] ?>">
+                                                <input type="hidden"
+                                                    name="<?= /* @noEscape */ Action::PARAM_NAME_URL_ENCODED ?>"
+                                                    value="<?= /* @noEscape */ $postParams['data']
+                                                    [Action::PARAM_NAME_URL_ENCODED] ?>">
+                                                <?= $block->getBlockHtml('formkey') ?>
+                                                <button type="submit"
+                                                    title="<?= $escaper->escapeHtmlAttr(__('Add to Cart')) ?>"
+                                                    class="action tocart primary"
+                                                    disabled>
+                                                    <span><?= $escaper->escapeHtml(__('Add to Cart')) ?></span>
+                                                </button>
+                                            </form>
+                                        <?php else: ?>
+                                            <?php if ($_product->isAvailable()): ?>
+                                                <div class="stock available">
+                                                    <span><?= $escaper->escapeHtml(__('In stock')) ?></span>
+                                                </div>
+                                            <?php else: ?>
+                                                <div class="stock unavailable">
+                                                    <span><?= $escaper->escapeHtml(__('Out of stock')) ?></span>
+                                                </div>
+                                            <?php endif; ?>
+                                        <?php endif; ?>
+                                    </div>
+                                    <?= ($pos && strpos($pos, $viewMode . '-primary')) ?
+                                        /* @noEscape */ $secureRenderer->renderStyleAsTag(
+                                            $position,
+                                            'product-item-info_' . $_product->getId() . ' div.actions-primary'
+                                        ) : '' ?>
+                                    <div data-role="add-to-links" class="actions-secondary">
+                                        <?php if ($addToBlock = $block->getChildBlock('addto')): ?>
+                                            <?= $addToBlock->setProduct($_product)->getChildHtml() ?>
+                                        <?php endif; ?>
+                                    </div>
+                                    <?= ($pos && strpos($pos, $viewMode . '-secondary')) ?
+                                        /* @noEscape */ $secureRenderer->renderStyleAsTag(
+                                            $position,
+                                            'product-item-info_' . $_product->getId() . ' div.actions-secondary'
+                                        ) : '' ?>
+                                </div>
+                                <?php if ($showDescription): ?>
+                                    <div class="product description product-item-description">
+                                        <?= /* @noEscape */ $_helper->productAttribute(
+                                            $_product,
+                                            $_product->getShortDescription(),
+                                            'short_description'
+                                        ) ?>
+                                        <a href="<?= $escaper->escapeUrl($_product->getProductUrl()) ?>"
+                                            title="<?= /* @noEscape */ $_productNameStripped ?>"
+                                            class="action more"><?= $escaper->escapeHtml(__('Learn More')) ?></a>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                    <?= ($pos && strpos($pos, $viewMode . '-actions')) ?
+                        /* @noEscape */ $secureRenderer->renderStyleAsTag(
+                            $position,
+                            'product-item-info_' . $_product->getId() . ' div.product-item-actions'
+                        ) : '' ?>
+                </li>
+            <?php endforeach; ?>
+        </ol>
+    </div>
+    <?php if ($loadingType) {
+        $_productCollection->setPageSize(false);
+        $_productCollection->setCurPage(false);
+        $totalItems = $_productCollection->getSize();
+        $itemsPerPage = $block->getToolbarBlock()->getDefaultPerPageValue();
+        $totalPages = ceil($totalItems / $itemsPerPage);
+
+        $data = [
+            'totalPages' => $totalPages,
+            'viewMode' => $viewMode,
+            'loadingType' => $loadingType,
+            'autoLoadedPage' => $autoLoadedPage,
+            'beforeAutoLoadedPage' => $beforeAutoLoadedPage,
+            'isDisplayPageNumber' => $isDisplayPageNumber,
+            'pageNumberStyle' => $pageNumberStyle,
+            'totalItems' => $totalItems,
+            'showCounter' => $showCounter,
+            'loadedProduct' => $loadedProduct,
+            'showBackToTop' => $showBackToTop,
+            'deskBackToTop' => $deskBackToTop,
+            'mobileBackToTop' => $mobileBackToTop,
+            'isLoader' => $loaderImg['status'],
+            'currentPage' => $currentPage,
+            'productsGroup' => $productsGroup,
+            'productLink' => $productLink,
+        ];
+        ?>
+        <?php if ($showBackToTop): ?>
+            <div class=" desk-backto-top dws-backto-top" style="background-color:
+            <?= /* @noEscape */ $buttonColorBackToTop ?> ;display:none;">
+                <?php if ($deskBackToTop == "arrow"): ?>
+                    <span class="active-arrow"></span>
+                <?php elseif ($deskBackToTop == "edge"): ?>
+                    <div class="button-page-edge">
+                        <span>Back to Top <span class="active-arrow"></span> </span>
+                    </div>
+                <?php else: ?>
+                    <span>Back to Top <span class="active-arrow-text"></span> </span>
+                <?php endif; ?>
+            </div>
+            <div class="mobile-backto-top dws-backto-top" style="background-color:
+            <?= /* @noEscape */ $buttonColorBackToTop ?> ;display:none;">
+                <?php if ($mobileBackToTop == "arrow"): ?>
+                    <span class="active-arrow"></span>
+                <?php else: ?>
+                    <span>Back to Top <span class="active-arrow-text"></span> </span>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+        <?php if ($currentPage != $totalPages): ?>
+            <div class="textcenter">
+                <button class="action primary" id="load-nxt-btn" 
+                style="color:<?= /* @noEscape */ $viewModel->buttonColor() ?> ;">
+                    <?= /* @noEscape */ $viewModel->nextButtonLable() ?></button>
+            </div>
+        <?php endif; ?>
+        <?php if ($loaderImg['status']): ?>
+            <span class="loader" style="display: none;">
+                <img src="<?= /* @noEscape */ $loaderImg['img'] ?>" alt="">
+            </span>
+        <?php endif; ?>
+        <script>
+            require(
+                ['jquery', 'Dolphin_InfiniteScroll/js/infinite-scroll'],
+                function($, infiniteScroll) {
+                    infiniteScroll.init(<?= /* @noEscape */ json_encode($data) ?>);
+                }
+            );
+        </script>
+    <?php  } else {
+        echo $block->getChildBlock('toolbar')->setIsBottom(true)->toHtml();
+    } ?>
+<?php endif; ?>

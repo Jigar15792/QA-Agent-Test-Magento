@@ -1,0 +1,147 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../Config/etc/system_file.xsd">
+    <system>
+        <tab id="dolphin" translate="Dolphin" sortOrder="10">
+            <label>Dolphin</label>
+        </tab>
+        <section id="infinitescroll" translate="InfiniteScroll" type="text" sortOrder="320"
+            showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>Infinite Scroll</label>
+            <tab>dolphin</tab>
+            <resource>Dolphin_InfiniteScroll::configuration</resource>
+            <group id="general" translate="General" type="text" sortOrder="1" showInDefault="1"
+                showInWebsite="1" showInStore="1">
+                <label>General settings</label>
+                <field id="loadtype" translate="label comment" sortOrder="1" type="select"
+                    showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Loading Type</label>
+                    <source_model>Dolphin\InfiniteScroll\Model\Config\Source\LoadType</source_model>
+                </field>
+                <field id="dolphin_scroll_general_num_pages_before_button" translate="label comment"
+                    sortOrder="2" type="text" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Number of Automatically Loaded Pages</label>
+                    <depends>
+                        <field id="loadtype">combined</field>
+                    </depends>
+                    <comment>How many pages to scroll before 'Load More' button appears.</comment>
+                </field>
+                <field id="dolphin_scroll_general_num_pages_before_auto" translate="label comment"
+                    sortOrder="3" type="text" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Number of Automatically Loaded Pages</label>
+                    <depends>
+                        <field id="loadtype">combined_button_auto</field>
+                    </depends>
+                    <comment>How many pages to scroll before 'Auto mode' applies.</comment>
+                </field>
+                <field id="dolphin_scroll_general_page_numbers" translate="label comment"
+                    sortOrder="4" type="select" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Display Page Numbers</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="dolphin_scroll_general_page_number_style" translate="label comment"
+                    sortOrder="5" type="select" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Page Numbers Style</label>
+                    <source_model>Dolphin\InfiniteScroll\Model\Config\Source\PageNumberStyle</source_model>
+                    <depends>
+                        <field id="dolphin_scroll_general_page_numbers">1</field>
+                    </depends>
+                </field>
+                <field id="dolphin_scroll_general_product_counter" translate="label comment"
+                    sortOrder="6" type="select" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Show Product Counter While Scrolling</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>When enabled, a counter indicating how many items have been loaded and
+                        how many remain in the category while scrolling will be displayed.</comment>
+                </field>
+                <field id="dolphin_scroll_general_counter_color" translate="label comment"
+                    sortOrder="7" type="text" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product Counter Color</label>
+                    <frontend_model>Dolphin\InfiniteScroll\Model\Config\Source\ColorPicker</frontend_model>
+                    <depends>
+                        <field id="dolphin_scroll_general_product_counter">1</field>
+                    </depends>
+                </field>
+                <field id="loader_image" translate="label" type="image" sortOrder="7"
+                    showInDefault="1" showInWebsite="1">
+                    <label>Loader Image</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\File</backend_model>
+                    <base_url type="media">InfiniteScroll</base_url>
+                    <upload_dir config="system">InfiniteScroll</upload_dir>
+                    <comment>Make sure to upload a loader-type image.</comment>
+                </field>
+            </group>
+            <group id="button" translate="Button" type="text" sortOrder="6" showInDefault="1"
+                showInWebsite="1" showInStore="1">
+                <label>Load Prev-Next Button (optional)</label>
+                <field id="dolphin_scroll_button_label_before" translate="Label for the Prev Button"
+                    sortOrder="7" type="text" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Label for the Prev Button</label>
+                    <comment>Specify here the text to be displayed on the action button</comment>
+                </field>
+                <field id="dolphin_scroll_button_label_after" translate="Label for the Next Button"
+                    sortOrder="8" type="text" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Label for the Next Button</label>
+                    <comment>Specify here the text to be displayed on the action button</comment>
+                </field>
+                <field id="dolphin_scroll_button_color" translate="Button Color" sortOrder="9"
+                    type="text" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Button Color</label>
+                    <frontend_model>Dolphin\InfiniteScroll\Model\Config\Source\ColorPicker</frontend_model>
+                </field>
+            </group>
+            <group id="scrollinfo" translate="Back to Top Button (optional)" type="text"
+                sortOrder="11" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Back to Top Button (optional)</label>
+                <field id="dolphin_scroll_info_enabled" translate="Enabled" sortOrder="13"
+                    type="select" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Choose Yes to display info bar with current page number and total pages
+                        count</comment>
+                </field>
+                <field id="dolphin_scroll_info_style_desktop" translate="label comment"
+                    sortOrder="15" type="select" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Button Style for Desktop</label>
+                    <source_model>Dolphin\InfiniteScroll\Model\Config\Source\DesktopStyle</source_model>
+                    <depends>
+                        <field id="dolphin_scroll_info_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="dolphin_scroll_info_style_mobile" translate="label comment"
+                    sortOrder="17" type="select" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Button Style for Mobile</label>
+                    <source_model>Dolphin\InfiniteScroll\Model\Config\Source\MobileStyle</source_model>
+                    <depends>
+                        <field id="dolphin_scroll_info_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="dolphin_scroll_info_color" translate="Button Color" sortOrder="19"
+                    type="text" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Button Color</label>
+                    <frontend_model>Dolphin\InfiniteScroll\Model\Config\Source\ColorPicker</frontend_model>
+                    <depends>
+                        <field id="dolphin_scroll_info_enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+            <group id="domselector" translate="DOM Selectors (for custom themes)" type="text"
+                sortOrder="21" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>DOM Selectors (for custom themes)</label>
+                <field id="dolphin_scroll_products_group" translate="Products Group" sortOrder="24"
+                    type="text" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Products Group</label>
+                    <comment>You need to add the product's div class and the product list class
+                        here, for example: .products-grid .product-item</comment>
+                </field>
+                <field id="dolphin_scroll_products_link" translate="Products Link" sortOrder="26"
+                    type="text" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product Link</label>
+                    <comment>You need to add the product's class here, for example:
+                        .product-item-link</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>
+ 

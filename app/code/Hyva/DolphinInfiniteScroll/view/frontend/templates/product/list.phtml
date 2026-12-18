@@ -1,0 +1,242 @@
+<?php
+
+/**
+ * Hyvä Themes - https://hyva.io
+ * Copyright © Hyvä Themes 2020-present. All rights reserved.
+ * This product is licensed per Magento install
+ * See https://hyva.io/license
+ */
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\CurrentCategory;
+use Hyva\Theme\ViewModel\ProductListItem;
+use Hyva\Theme\ViewModel\ProductPage;
+use Magento\Catalog\Block\Product\ListProduct;
+use Magento\Framework\Escaper;
+
+/** @var ListProduct $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+/** @var ProductPage $productViewModel */
+/** @var CurrentCategory $currentCategoryViewModel */
+
+$productViewModel         = $viewModels->require(ProductPage::class);
+$productListItemViewModel = $viewModels->require(ProductListItem::class);
+$currentCategoryViewModel = $viewModels->require(CurrentCategory::class);
+
+$eagerLoadImagesCount = (int) ($block->getData('eager_load_images_count') ?? 3);
+$productCollection = $block->getLoadedProductCollection();
+$viewModel = $block->getData('view_model');
+$loadingType = $viewModel->getLoadingType();
+$currentPage = (int)$block->getRequest()->getParam('p') ?: 1;
+
+/** @var Hyva\Theme\ViewModel\HeroiconsOutline $heroicons */
+$heroicons = $viewModels->require(\Hyva\Theme\ViewModel\HeroiconsOutline::class);
+
+?>
+<?php if (!$productCollection->count()): ?>
+    <div class="message info empty">
+        <div>
+            <?= $escaper->escapeHtml(__('We can\'t find products matching the selection.')) ?>
+        </div>
+    </div>
+<?php else: ?>
+    <?php if ($loadingType) {
+        $loaderImg =  $viewModel->loaderImg();
+        $autoLoadedPage = (int)$viewModel->getAutoLoadedPage();
+        $beforeAutoLoadedPage = (int)$viewModel->getBeforeAutoLoadedPage();
+        $isDisplayPageNumber = (bool)$viewModel->isDisplayPageNumber();
+        $pageNumberStyle = $viewModel->pageNumberStyle();
+        $showCounter = (bool)$viewModel->showCounter();
+        $showBackToTop = (bool)$viewModel->showBackToTop();
+        $deskBackToTop = $viewModel->deskBackToTop();
+        $mobileBackToTop = $viewModel->mobileBackToTop();
+        $buttonColorBackToTop = $viewModel->buttonColorBackToTop();
+        $productsGroup = $viewModel->productsGroup();
+        $productLink = $viewModel->productLink();
+        $loadedProduct = $productCollection->count();
+        ?>
+        <div x-data="inifiniteScroll()">
+            <div class="dws-scroll-counter-container" x-show="isShowCounterBtn">
+                <div class="dws-scroll-counter btn btn-primary fixed z-20 top-[15%] right-[10%] cursor-pointer"
+                 style="background: <?= /* @noEscape */ $viewModel->counterColor() ?>">
+                    <span class="dws-counter-text">Display&nbsp;</span>
+                    <span class="dws-loaded-products" x-html="loadedProduct"></span>
+                    <span class="dws-total-products" x-html="totalProducts"></span>
+                </div>
+            </div>
+        <?php } ?>
+        <section class="py-8" id="product-list" 
+        aria-label="<?= $escaper->escapeHtmlAttr(__('Product list')) ?>" tabindex="-1">
+            <?= $block->getToolbarHtml() ?>
+            <?= $block->getAdditionalHtml() ?>
+            <?php
+            if ($block->getMode() == 'grid') {
+                $viewMode         = 'grid';
+                $imageDisplayArea = 'category_page_grid';
+                $showDescription  = false;
+                $templateType     = \Magento\Catalog\Block\Product\ReviewRendererInterface::SHORT_VIEW;
+            } else {
+                $viewMode         = 'list';
+                $imageDisplayArea = 'category_page_list';
+                $showDescription  = true;
+                $templateType     = \Magento\Catalog\Block\Product\ReviewRendererInterface::FULL_VIEW;
+            }
+            /**
+             * Position for actions regarding image size changing in vde if needed
+             */
+            $pos = $block->getPositioned();
+            ?>
+            <?php if ($loadingType && $currentPage > 1): ?>
+                <div x-show="isShowPrevBtn" class="text-center">
+                    <button @click="loadPrev" id="load-pre-btn" class="btn btn-primary my-4 mx-auto" style="color:
+                <?= /* @noEscape */ $viewModel->buttonColor() ?> ;"><?= /* @noEscape */
+                                                                    $viewModel->prevButtonLable() ?></button>
+                </div>
+                <?php if ($loaderImg['status']): ?>
+                    <span class="loader mx-auto w-8 block animate-spin" x-show="showLoader">
+                        <img src="<?= /* @noEscape */ $loaderImg['img'] ?>" alt="">
+                    </span>
+                <?php endif; ?>
+            <?php endif; ?>
+            <div class="products wrapper mode-<?= /* @noEscape */ $viewMode ?> 
+            products-<?= /* @noEscape */ $viewMode ?>">
+                <?php if ($loadingType && $viewModel->isDisplayPageNumber()): ?>
+                    <div class="my-4 dolphin-pagenumber dolphin-scroll-pagenumberstyle
+                    -<?= /* @noEscape */ $viewModel->pageNumberStyle() ?>" 
+                        :class="{
+                            'btn inline-block':'<?= /* @noEscape */ $viewModel->pageNumberStyle() ?>'=='button',
+                            'border-b pb-2 border-black':'
+                            <?= /* @noEscape */ $viewModel->pageNumberStyle() ?>'=='divider',
+                            'btn justify-center':'<?= /* @noEscape */ $viewModel->pageNumberStyle() ?>'=='background'
+                        }"
+                        id="dolphinscroll-page-num-<?= /* @noEscape */ $currentPage ?>">
+                        Page #<?= /* @noEscape */ $currentPage ?></div>
+                <?php endif; ?>
+                <ul
+                    role="list"
+                    class="mx-auto pt-4 pb-12 grid gap-4 grid-cols-1
+                     <?= /* @noEscape */ $viewMode === 'grid'? 'sm:grid-cols-2 xl:grid-cols-3': '' ?>" 
+                     page="<?= /* @noEscape */ $currentPage ?>">
+                    <?php
+                    /** @var \Magento\Catalog\Model\Product $product */
+                    foreach (array_values($productCollection->getItems()) as $i => $product):
+                        if ($i < $eagerLoadImagesCount) {
+                            $product->setData(
+                                'image_custom_attributes',
+                                ['loading' => 'eager', 'fetchpriority' => 'high']
+                            );
+                        }
+                        ?>
+                        <li>
+                            <?= $productListItemViewModel->getItemHtml(
+                                $product,
+                                $block,
+                                $viewMode,
+                                $templateType,
+                                $imageDisplayArea,
+                                $showDescription
+                            ); ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+            <?php if (!$loadingType): ?>
+                <?= $block->getChildBlock('toolbar')->setIsBottom(true)->toHtml() ?>
+            <?php endif; ?>
+        </section>
+        <?php if ($loadingType): ?>
+            <?php
+            $productCollection->setPageSize(false);
+            $productCollection->setCurPage(false);
+            $totalItems = $productCollection->getSize();
+            $itemsPerPage = $block->getToolbarBlock()->getDefaultPerPageValue();
+            $totalPages = ceil($totalItems / $itemsPerPage);
+
+            $data = [
+                'totalPages' => $totalPages,
+                'viewMode' => $viewMode,
+                'loadingType' => $loadingType,
+                'autoLoadedPage' => $autoLoadedPage,
+                'beforeAutoLoadedPage' => $beforeAutoLoadedPage,
+                'isDisplayPageNumber' => $isDisplayPageNumber,
+                'pageNumberStyle' => $pageNumberStyle,
+                'totalItems' => $totalItems,
+                'showCounter' => $showCounter,
+                'loadedProduct' => $loadedProduct,
+                'showBackToTop' => $showBackToTop,
+                'deskBackToTop' => $deskBackToTop,
+                'mobileBackToTop' => $mobileBackToTop,
+                'isLoader' => $loaderImg['status'],
+                'currentPage' => $currentPage,
+                'productsGroup' => $productsGroup,
+                'productLink' => $productLink,
+            ];
+            ?>
+            <div x-init='init(<?= /* @noEscape */ json_encode($data) ?>)'></div>
+            <?php if ($showBackToTop): ?>
+                <?php if ($deskBackToTop == "arrow"): ?>
+                    <div class="desk-backto-top dws-backto-top cursor-pointer
+                     fixed justify-end right-[40px] bottom-[80px]
+                     z-20 rounded-full btn btn-primary p-3" @click="backtoTop" style="background-color:
+                        <?= /* @noEscape */ $buttonColorBackToTop ?> ;" x-show="deskBackToTop">
+                            <span class="active-arrow inline-block">
+                                <?= $heroicons->arrowNarrowUpHtml('h-6 w-6', null, null) ?>
+                            </span>
+                    </div>
+
+                <?php elseif ($deskBackToTop == "edge"): ?>
+                    <div class="desk-backto-top dws-backto-top desk-backto-top-with-edge cursor-pointer 
+                    fixed justify-end right-0 bottom-[30px] z-20 rounded-full btn btn-primary rounded-b px-8 -mr-3"
+                     @click="backtoTop" style="background-color:
+                        <?= /* @noEscape */ $buttonColorBackToTop ?> ;" x-show="deskBackToTop">
+                        <div class="button-page-edge">
+                            <span>Back to Top <span class="active-arrow inline-block mr-1.5">
+                                <?= $heroicons->arrowNarrowRightHtml('h-6 w-6', null, null) ?></span> </span>
+                        </div>
+                    </div>
+                <?php else: ?>
+                    <div class="desk-backto-top dws-backto-top desk-backto-top-with-text cursor-pointer 
+                    fixed justify-end right-0 bottom-[40px] z-20 rounded-full btn btn-primary "
+                     @click="backtoTop" style="background-color:
+                        <?= /* @noEscape */ $buttonColorBackToTop ?> ;" x-show="deskBackToTop">
+                        <span>Back to Top <span class="active-arrow-text">
+                            <?= $heroicons->arrowNarrowRightHtml('h-6 w-6', null, null) ?></span> </span>
+                    </div>
+                <?php endif; ?>
+                <?php if ($mobileBackToTop == "arrow"): ?>
+                    <div class="mobile-backto-top dws-backto-top cursor-pointer fixed justify-end right-[40px] 
+                    bottom-[80px] z-20 rounded-full btn btn-primary p-3" @click="backtoTop" style="background-color:
+                        <?= /* @noEscape */ $buttonColorBackToTop ?> ;" x-show="mobileBackToTop">
+                         <span class="active-arrow inline-block">
+                            <?= $heroicons->arrowNarrowUpHtml('h-5 w-5', null, null) ?>
+                         </span>
+                    </div>
+                <?php else: ?>
+                    <div class="mobile-backto-top dws-backto-top desk-backto-top-with-text cursor-pointer
+                     fixed justify-end right-4 bottom-[30px] z-20 btn btn-primary"
+                      @click="backtoTop" style="background-color:
+                        <?= /* @noEscape */ $buttonColorBackToTop ?> ;" x-show="mobileBackToTop">
+                        <span>Back to Top <span class="active-arrow-text">
+                            <?= $heroicons->arrowNarrowRightHtml('h-5 w-5', null, null) ?></span> </span>
+                    </div>
+                <?php endif; ?>
+
+            <?php endif; ?>
+            <?php if ($currentPage != $totalPages): ?>
+                <div x-show="isShowNextBtn" class="text-center">
+                    <button @click.prevent="loadNext" id="load-nxt-btn" class="btn btn-primary mx-auto" 
+                    style="color:<?= /* @noEscape */ $viewModel->buttonColor() ?> ;">
+                        <?= /* @noEscape */ $viewModel->nextButtonLable() ?></button>
+                </div>
+            <?php endif; ?>
+            <?php if ($loaderImg['status']): ?>
+                <span class="loader mx-auto w-8 block animate-spin" x-show="showLoader">
+                    <img src="<?= /* @noEscape */ $loaderImg['img'] ?>" alt="">
+                </span>
+            <?php endif; ?>
+            <?= $block->getChildHtml('loading') ?>
+        </div>
+            <?= $block->getChildHtml('infiniteScrollJs') ?>
+    <?php endif; ?>
+<?php endif; ?>
