@@ -1,0 +1,14 @@
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">    
+    <body>
+        <referenceBlock name="category.products.list">
+            <action method="setTemplate">
+                <argument name="template" xsi:type="string">
+                    Dolphin_InfiniteScroll::product/list.phtml</argument>
+            </action>
+            <action method="setViewModel">
+                <argument name="view_model" xsi:type="object">Dolphin\InfiniteScroll\ViewModel\Data</argument>
+            </action>
+        </referenceBlock>
+    </body>
+</page>

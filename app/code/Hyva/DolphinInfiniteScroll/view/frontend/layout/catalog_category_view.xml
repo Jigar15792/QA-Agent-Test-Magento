@@ -1,0 +1,13 @@
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">    
+    <head>
+        <css src="Hyva_DolphinInfiniteScroll::css/custom.css"/>
+    </head>
+    <body>
+        <referenceBlock name="category.products.list">
+            <block name="loading" template="Hyva_Theme::ui/loading.phtml" />
+            <block name="infiniteScrollJs"
+                template="Hyva_DolphinInfiniteScroll::infinite-scroll.phtml" />
+        </referenceBlock>
+    </body>
+</page>

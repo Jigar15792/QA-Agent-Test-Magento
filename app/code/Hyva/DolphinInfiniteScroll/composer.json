@@ -1,0 +1,24 @@
+{
+    "name": "hyva-themes/magento2-dolphin-infinite-scroll",
+    "description": "Hyvä Themes Compatibility module for Dolphin_InfiniteScroll",
+    "type": "magento2-module",
+    "require": {
+      "magento/framework": "*",
+      "hyva-themes/magento2-compat-module-fallback": "*",
+      "dolphin/module-infinite-scroll": "*"
+    },
+    "authors": [{
+        "name": "Hyvä Themes B.V.",
+        "email": "info@hyva.io"
+    }],
+    "license": "see LICENSE.md",
+    "autoload": {
+      "files": [
+        "src/registration.php"
+      ],
+      "psr-4": {
+        "Hyva\\DolphinInfiniteScroll\\": "src/"
+      }
+    }
+  }
+  
